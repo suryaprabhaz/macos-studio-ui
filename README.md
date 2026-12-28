@@ -1,5 +1,11 @@
 # macOS Studio UI
 
+## Find a workspace appearance
+
+Open the command palette and choose Select Preset. Search by name or a word from the description. The active entry carries a check mark. Selecting another preset from the palette keeps the current accent.
+
+In the sidebar use Tab to focus an accent and Space to apply it. The selected color has a visible check and pressed state. Narrow panels wrap the controls. Verify keyboard focus and reduced motion in an Extension Development Host after `npm run compile`.
+
 An appearance customization extension and complete theme suite designed for VS Code, Cursor, Windsurf, and Code OSS.
 
 ## Key Features
