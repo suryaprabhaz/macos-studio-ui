@@ -198,7 +198,7 @@ export class AeroUIViewProvider implements vscode.WebviewViewProvider {
     }
     .accent-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
@@ -220,12 +220,24 @@ export class AeroUIViewProvider implements vscode.WebviewViewProvider {
       align-items: center;
       margin: 8px 0;
     }
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--vscode-focusBorder);
+      outline-offset: 3px;
+    }
+    .accent-btn.active::after {
+      content: "✓";
+      color: white;
+      text-shadow: 0 1px 3px black;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="title">AeroUI macOS</div>
-    <span id="statusBadge" class="badge badge-inactive">Inactive</span>
+    <span id="statusBadge" role="status" class="badge badge-inactive">Inactive</span>
   </div>
 
   <div class="section">
@@ -289,6 +301,7 @@ export class AeroUIViewProvider implements vscode.WebviewViewProvider {
     });
 
     accentBtns.forEach(btn => {
+      btn.setAttribute('aria-label', btn.title + ' accent');
       btn.addEventListener('click', () => {
         const accent = btn.getAttribute('data-color');
         vscode.postMessage({ command: 'setAccent', accent: accent });
@@ -313,7 +326,9 @@ export class AeroUIViewProvider implements vscode.WebviewViewProvider {
           presetSelect.value = state.activePreset;
         }
 
+        toggleBtn.setAttribute('aria-pressed', String(state.enabled));
         accentBtns.forEach(b => {
+          b.setAttribute('aria-pressed', String(b.dataset.color === state.accentColor));
           if (b.getAttribute('data-color') === state.accentColor) {
             b.classList.add('active');
           } else {

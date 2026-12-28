@@ -51,20 +51,28 @@ export function registerCommands(
   // 4. Select Preset
   context.subscriptions.push(
     vscode.commands.registerCommand('aeroui.selectPreset', async () => {
+      const current = stateManager.getState();
       const presets = presetManager.getAllPresets();
       const items: (vscode.QuickPickItem & { presetName: PresetName })[] = presets.map((p) => ({
         label: p.name,
-        description: p.themeLabel,
+        description: current.enabled && current.activePreset === p.name ? "✓ Active" : p.themeLabel,
         detail: p.description,
         presetName: p.name
       }));
 
       const selected = await vscode.window.showQuickPick(items, {
-        placeHolder: 'Select an AeroUI macOS Preset'
+        matchOnDescription: true,
+        matchOnDetail: true,
+        placeHolder: 'Search presets by name or description'
       });
 
       if (selected) {
-        await presetManager.applyPreset(selected.presetName);
+        try {
+          await presetManager.applyPreset(selected.presetName, current.accentColor);
+        } catch (err) {
+          vscode.window.showErrorMessage('Could not apply preset. ' + String(err));
+          return;
+        }
         vscode.window.showInformationMessage(`AeroUI: Switched to preset "${selected.presetName}".`);
       }
     })
